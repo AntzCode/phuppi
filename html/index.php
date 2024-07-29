@@ -31,7 +31,7 @@ $orderBys = [
     '`display_filename` COLLATE NOCASE ASC' => 'Filename (up)',
     '`display_filename` COLLATE NOCASE DESC' => 'Filename (down)'
 ];
-$defaultOrderBy = array_keys($orderBys)[4];
+$defaultOrderBy = array_keys($orderBys)[3];
 
 if (!empty($_GET['userId'])) {
     if ($user->hasPermission(UserPermission::USERS_READ)) {
