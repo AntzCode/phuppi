@@ -16,6 +16,7 @@
 #                               open a launcher from config.launchers in the browser (default: the
 #                               first); --print only prints the URL
 #   ./dev config.launchers      print the launchers as JSON (read-only, works when stopped)
+#   ./dev config.logs           print the log sources as JSON, for lpcp's log viewer (read-only)
 #
 # --bind and --lan are mutually exclusive. With --bind IP, the HTTPS proxy also gets a certificate
 # for IP, so https://IP works. --host replaces DEV_HOSTS from .env for this run.
@@ -89,6 +90,17 @@ config_launchers() {
   printf ']\n'
 }
 
+# Log sources for lpcp's log viewer: {"id", "title", and "cmd" (a stream) or "file" (relative to this folder)}.
+# The Apache and application logs are written by the container into ./data/logs (see docker/php/000-default.conf).
+config_logs() {
+  cat <<'EOF'
+[{"id":"containers","title":"All containers (docker compose logs)","cmd":"docker compose logs -f --tail=200"},
+ {"id":"app","title":"Phuppi application log","file":"data/logs/phuppi.log"},
+ {"id":"apache-error","title":"Apache error log","file":"data/logs/error.log"},
+ {"id":"apache-access","title":"Apache access log","file":"data/logs/access.log"}]
+EOF
+}
+
 cmd_launch() {
   local want="" print="" app title path kind url=""
   while [[ $# -gt 0 ]]; do
@@ -142,6 +154,7 @@ case "$cmd" in
   deploy) deploy "$@" ;;
   launch)           cmd_launch "$@" ;;
   config.launchers) config_launchers ;;
+  config.logs)      config_logs ;;
   config.*)         echo "unknown config key: ${cmd#config.}" >&2; exit 2 ;;
   *)      echo "usage: ./dev up [--bind=IP | --lan] [--host=NAME] | down | logs [service] | deploy [user@host] [path] | launch | config.launchers" >&2; exit 2 ;;
 esac
